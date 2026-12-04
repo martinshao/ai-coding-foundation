@@ -1,0 +1,8 @@
+{
+  "goal": "验证并修复历史 K 线响应晚于同频道增量时可能覆盖较新 K 线的问题。",
+  "context": "查看 packages/mock-stream/src/react/useKlines.ts、相邻 useKlines.test.ts 和 packages/trading-types/src/market-data.ts。Hook 并行拉取历史与接收流事件，较新的增量是否被历史覆写需用受控事件顺序验证。",
+  "scope": "在 mock-stream 的历史与增量合并路径内处理和验证，保持 Ticker、K 线组件输入、公开 HTTP 与 WebSocket 契约及窗口上限。",
+  "reproduction": "以 BTCUSDT/1m 为例，控制历史请求保持挂起，先送达一条开盘时间 T、收盘价 101 的增量，再返回同一开盘时间 T、收盘价 100 的旧历史。期望 T 保留较新事件的 101，并保留其余历史桶。检查当前实现是否最终显示 100。",
+  "constraints": "使用固定事件顺序与模拟数据。保留交易对或周期切换时的取消订阅和中止请求行为。按现有契约判断新旧，保持历史窗口的顺序与截断规则。",
+  "verification": "先用受控历史 Promise 和 K 线流事件验证当前行为。运行 pnpm --filter @mini-exchange/mock-stream exec vitest run src/react/useKlines.test.ts 与 pnpm --filter @mini-exchange/mock-stream typecheck，记录修复前后的结果，并覆盖同步正常顺序、快速切换交易对和窗口上限。"
+}

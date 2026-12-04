@@ -1,0 +1,8 @@
+{
+  "goal": "给交易页共享的 TickerBar 补齐文字连接状态提示。首次无报价时显示等待态，断线或行情过期且已有报价时保留最后报价并标记时效。",
+  "context": "在 mini-exchange 中查看 packages/domain-market/src/components/TickerBar.tsx、packages/mock-stream/src/react/useTicker.ts 和 packages/domain-spot/src/pages/SpotTradePage.tsx。Ticker 和连接状态来自本地模拟行情，不同状态以 trading-types 和实际 Hook 为准。",
+  "scope": "调整 TickerBar 的渲染及相邻测试。核对它的现有调用方，保留现有公开 props、订阅方式及价格格式。",
+  "component_contract": "沿用当前 symbol 属性。覆盖首次连接、实时、有最后报价时重连、过期或离线。用可读文字呈现状态，纯状态展示无需新增可聚焦控件。",
+  "constraints": "复用已有组件样式和 mock-stream 提供的连接状态。延续现有模拟数据标识，避免仅靠颜色区分状态。沿用仓库现有文案约定。",
+  "verification": "运行 pnpm --filter @mini-exchange/domain-market typecheck 和 pnpm typecheck:web。启动本地模拟服务，在现货交易页检查连接、停止服务、重连、暂无报价与窄屏长文案，记录可见结果。"
+}

@@ -1,0 +1,8 @@
+{
+  "goal": "为现有历史 K 线 HTTP 请求增加可验证的失败和手动重试路径。历史请求失败时展示重试入口，恢复后用当前交易对和周期加载数据。",
+  "context": "查看 apps/mock-market-service/src/server.ts、packages/trading-types/src/market-data.ts、packages/mock-stream/src/react/useKlines.ts 和 packages/domain-market/src/components/KlineChart.tsx。Hook 已调用本地历史接口并通过 WebSocket 接收增量。",
+  "scope": "改动 useKlines、KlineChart 及其直接相关测试。保持公共行情端点及现货和合约消费者可用。",
+  "contract": "本地模拟 HTTP GET /api/v1/klines/BTCUSDT?interval=1m&limit=120，成功响应使用 ApiResponse<KlineHistory>。以模拟服务实际响应核对失败条件。现有 WebSocket kline 订阅随当前 symbol 和 interval 管理。",
+  "constraints": "继续读取 Provider 配置的 HTTP 地址；沿用现有共享类型。重复点击重试和切换交易对时保证请求生命周期可控，避免旧请求更新新交易对。使用本地模拟数据。",
+  "verification": "运行 pnpm --filter @mini-exchange/mock-stream exec vitest run src/react/useKlines.test.ts 和 pnpm typecheck:web。用本地模拟接口复现历史请求失败、恢复服务后手动重试、切换交易对和周期，记录状态及请求结果。"
+}
